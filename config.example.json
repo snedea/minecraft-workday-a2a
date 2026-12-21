@@ -1,0 +1,19 @@
+{
+  "tenant": "your_tenant_name",
+  "agent_host": "https://<agent host from the Caller agent's Credentials tab>",
+  "client_id": "<Caller agent client ID>",
+  "client_secret": "",
+  "redirect_uri": "https://localhost:8765/callback",
+  "agents": {
+    "payroll": {"id": "<Payroll Agent ID from the Agent Registry>", "label": "Payroll Agent"},
+    "selfservice": {"id": "<Self-Service Agent ID>", "label": "Self-Service Agent"},
+    "steve": {"id": "<your custom agent ID>", "label": "Steve Morgan", "skill": "steve-morgan"}
+  },
+  "players": [],
+  "minecraft": {
+    "server_dir": "~/minecraft-server",
+    "rcon_host": "127.0.0.1",
+    "rcon_port": 25575,
+    "rcon_password": ""
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "Minecraft Caller",
+  "description": "The Caller agent: an outside agent registered in Workday, like an API client. It passes Minecraft players' questions to Workday agents over A2A, as the signed-in person.",
+  "provider": {"id": "Provider=SELF-BUILT"},
+  "url": "https://github.com/snedea/minecraft-workday-a2a",
+  "platform": {"id": "Platform=OTHER"},
+  "version": "1.0.0",
+  "capabilities": {"streaming": false, "pushNotifications": false, "stateTransitionHistory": false},
+  "defaultInputModes": [{"type": "text/plain"}],
+  "defaultOutputModes": [{"type": "text/plain"}, {"type": "application/json"}],
+  "skills": [
+    {
+      "id": "payroll-agent-as-a-tool",
+      "name": "Workday Payroll Agent",
+      "description": "Ask Workday's Payroll Agent as the signed-in person.",
+      "tags": [{"tag": "a2a"}],
+      "inputModes": [{"type": "text/plain"}],
+      "outputModes": [{"type": "text/plain"}]
+    },
+    {
+      "id": "ssa-agent-as-a-tool",
+      "name": "Workday Self-Service Agent",
+      "description": "Ask Workday's Self-Service Agent as the signed-in person: time off, pay, profile.",
+      "tags": [{"tag": "a2a"}],
+      "inputModes": [{"type": "text/plain"}],
+      "outputModes": [{"type": "text/plain"}]
+    }
+  ],
+  "workdayConfig": [
+    {
+      "skillId": "payroll-agent-as-a-tool",
+      "executionMode": {"id": "Mode=Delegate"},
+      "workdayResources": [
+        {"tool_name": "Workday Payroll Agent", "description": "Payroll Agent tool", "agent_resource": {"id": "<Payroll Agent ID>"}}
+      ]
+    },
+    {
+      "skillId": "ssa-agent-as-a-tool",
+      "executionMode": {"id": "Mode=Delegate"},
+      "workdayResources": [
+        {"tool_name": "Workday Self-Service Agent", "description": "Self-Service Agent tool", "agent_resource": {"id": "<Self-Service Agent ID>"}}
+      ]
+    }
+  ]
+}
