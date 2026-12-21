@@ -9,7 +9,7 @@
     "selfservice": {"id": "<Self-Service Agent ID>", "label": "Self-Service Agent"},
     "steve": {"id": "<your custom agent ID>", "label": "Steve Morgan", "skill": "steve-morgan"}
   },
-  "players": [],
+  "players": ["YourMinecraftName"],
   "minecraft": {
     "server_dir": "~/minecraft-server",
     "rcon_host": "127.0.0.1",

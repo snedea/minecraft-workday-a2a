@@ -9,7 +9,7 @@ conversation per agent, so follow-up questions work.
     python3 relay.py --test "@payroll when is my next pay?"   # one question from the terminal, no server
 
 Works with vanilla, Paper and Spigot servers (Java Edition). Every answer runs as the ONE Workday person who signed
-in with workday_auth.py, whoever asks in game: keep the server private, or list who may ask under "players".
+in with workday_auth.py, whoever asks in game: list who may ask under "players" (["*"] lets everyone ask).
 """
 from __future__ import annotations
 
@@ -26,8 +26,10 @@ import a2a
 import workday_auth
 from rcon import Rcon
 
-# "[12:00:00] [Server thread/INFO]: <Steve> hi" (vanilla) and "[12:00:00 INFO]: <Steve> hi" (Paper, Spigot)
-CHAT = re.compile(r"\]:\s+(?:\[Not Secure\]\s+)?<([A-Za-z0-9_.]{1,16})>\s+@([A-Za-z0-9_-]+)\s+(.+)$")
+# "[12:00:00] [Server thread/INFO]: <Steve> hi" (vanilla) and "[12:00:00 INFO]: <Steve> hi" (Paper, Spigot).
+# Anchored at the start of the line, so a player cannot fake another name inside their own message.
+CHAT = re.compile(r"^\[\d{2}:\d{2}:\d{2}(?: [A-Z]+)?\](?: \[[^\]]+\])?: (?:\[Not Secure\] )?"
+                  r"<([A-Za-z0-9_.]{1,16})> @([A-Za-z0-9_-]+)\s+(.+)$")
 PLAYER = re.compile(r"^[A-Za-z0-9_.]{1,16}$")
 PLAIN = "\n\n(Answer in plain text in at most 300 characters: no table, no list, no markdown.)"
 LOST = "{label} looks up, distracted. Try again in a moment."
@@ -90,7 +92,7 @@ class Relay:
             names = ", ".join("@" + n for n in sorted(self.cfg["agents"]))
             self.tell(player, "Workday", f"No agent called @{name}. Try {names}.", "red")
             return
-        if self.players and player.lower() not in self.players:
+        if "*" not in self.players and player.lower() not in self.players:
             self.tell(player, agent["label"], "Sorry, you are not on the list for this desk.", "red")
             return
         self.tell(player, agent["label"], "is thinking...", "gray")
@@ -142,8 +144,12 @@ def main(argv: list[str] | None = None) -> int:
         m = re.match(r"@([A-Za-z0-9_-]+)\s+(.+)", args.test)
         if not m:
             raise SystemExit('Start the line with an agent name, e.g. "@payroll when is my next pay?"')
-        Relay(cfg, None).handle("terminal", m.group(1), m.group(2))
+        relay = Relay(cfg, None)
+        relay.players = {"terminal"}
+        relay.handle("terminal", m.group(1), m.group(2))
         return 0
+    if not cfg.get("players"):
+        raise SystemExit('List who may ask under "players" in config.json (["*"] lets everyone on the server ask).')
     mc = cfg["minecraft"]
     password = os.environ.get("MINECRAFT_RCON_PASSWORD") or mc.get("rcon_password", "")
     rcon = Rcon(mc.get("rcon_host", "127.0.0.1"), int(mc.get("rcon_port", 25575)), password)

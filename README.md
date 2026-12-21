@@ -26,7 +26,8 @@ Minecraft chat --> server log --> relay.py --A2A--> Workday agent
   work. The **Caller agent** is an outside agent registered in Workday, like an API client. It has no brain of its
   own: it only lets this relay talk to Workday's agents over A2A (Agent2Agent).
 - **Whose permissions?** The person who signs in once with `workday_auth.py`. Every answer runs with that person's
-  Workday security, whoever asks in game. Keep the server private, or list who may ask under `"players"`.
+  Workday security, whoever asks in game. List who may ask under `"players"` in `config.json`; `["*"]` lets everyone on the server ask. On a server in
+  offline mode anyone can join under any name, so keep `online-mode=true`.
 
 | File | What it does |
 |---|---|
@@ -71,7 +72,7 @@ These steps follow Tony Gilfillan's guide (videos below) and Workday's admin gui
 
 ```
 cp config.example.json config.json      # fill in tenant, agent_host, client_id, agent IDs, server_dir
-export WORKDAY_CLIENT_SECRET=...         # or put it in config.json (which git ignores)
+chmod 600 config.json                    # the client secret goes in here; git ignores this file
 python3 workday_auth.py                  # sign in once in the browser and press Allow
 python3 a2a.py card payroll              # the agent card: proves the setup
 python3 relay.py --test "@payroll when is my next pay?"   # one question, no Minecraft needed
@@ -85,7 +86,7 @@ that address and paste it into the terminal.
 
 1. In `server.properties`, set `enable-rcon=true`, `rcon.port=25575` and a long random `rcon.password`, then
    restart the server. Keep port 25575 closed to the internet.
-2. Put the password in `config.json` (or `export MINECRAFT_RCON_PASSWORD=...`), and set `server_dir` to the
+2. Put the password in `config.json`, and set `server_dir` to the
    folder that holds `server.properties`.
 3. Run `python3 relay.py` on the same machine as the server, and type `@payroll hello` in game.
 
@@ -110,8 +111,6 @@ asks again when it is missing or wrong, so one character can't answer as another
 | Self-Service: "No access to the Guide & Navigation features" | The signed-in person has no worker record. |
 | "...looks up, distracted" in game | The relay's terminal shows the HTTP error. Often the sign-in ran out: run `python3 workday_auth.py`. |
 
-Tip: send Workday's own agents the player's words as the person's own question. Told the question came from "a
-player in our Minecraft town", the Payroll Agent refused to help.
 
 ## Learn more
 

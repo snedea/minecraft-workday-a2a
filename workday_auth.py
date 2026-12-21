@@ -64,7 +64,9 @@ def _post_token(cfg: dict, fields: dict) -> dict:
 
 def _save(tok: dict) -> None:
     TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
-    TOKEN_FILE.write_text(json.dumps(tok))
+    fd = os.open(TOKEN_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)   # readable by you only, from the start
+    with os.fdopen(fd, "w") as f:
+        f.write(json.dumps(tok))
     TOKEN_FILE.chmod(0o600)
 
 
